@@ -1,0 +1,96 @@
+# =================================================================
+# مشروع: نظام المحاسبة الذكي للمشاريع والشركات الناشئة (SaaS Accounting Core)
+# المبرمجة: أستاذة البرمجة والأمن السيبراني
+# اللغة: بايثون صافي (Pure Python) بنظام OOP
+# =================================================================
+
+class CompanyAccounting:
+    def __init__(self, company_name):
+        self.company_name = company_name
+        self.products = {}      # لتخزين المنتجات وأسعارها وتكاليفها
+        self.sales_log = []     # لتخزين سجل المبيعات والمدخلات
+        self.expenses_log = []  # لتخزين المخرجات والمصاريف العامة
+
+    def add_product(self, name, sell_price, cost):
+        """إضافة منتج جديد للمخزن مع تحديد سعر البيع والتكلفة"""
+        self.products[name] = {"sell_price": sell_price, "cost": cost}
+        print(f"✅ تم إضافة المنتج '{name}' بنجاح للمخزن.")
+
+    def log_sale(self, product_name, quantity=1):
+        """تسجيل عملية بيع وحساب المدخلات تلقائياً"""
+        if product_name in self.products:
+            sell_price = self.products[product_name]["sell_price"]
+            cost = self.products[product_name]["cost"]
+            
+            revenue = sell_price * quantity
+            total_cost = cost * quantity
+            profit = revenue - total_cost
+            
+            self.sales_log.append({
+                "product": product_name,
+                "quantity": quantity,
+                "revenue": revenue,
+                "cost": total_cost,
+                "profit": profit
+            })
+            print(f"💰 تم تسجيل بيع ({quantity}) قطعة من '{product_name}'. المدخول: {revenue} دج")
+        else:
+            print(f"⚠️ خطأ: المنتج '{product_name}' غير موجود في النظام!")
+
+    def log_general_expense(self, description, amount):
+        """تسجيل المصاريف الخارجية (مخرجات كراء، نقل، كهرباء، إلخ)"""
+        self.expenses_log.append({"description": description, "amount": amount})
+        print(f"💸 تم تسجيل مصروف خارجي: {description} بمبلغ {amount} دج.")
+
+    def generate_financial_report(self):
+        """توليد التقرير المالي النهائي الصافي للشركة"""
+        total_revenue = sum(sale["revenue"] for sale in self.sales_log)
+        total_product_cost = sum(sale["cost"] for sale in self.sales_log)
+        total_general_expenses = sum(exp["amount"] for exp in self.expenses_log)
+        
+        # إجمالي المخرجات (تكلفة السلعة + المصاريف العامة)
+        total_outputs = total_product_cost + total_general_expenses
+        # الربح الصافي النهائي
+        net_profit = total_revenue - total_outputs
+
+        print("\n" + "="*50)
+        print(f"📊 التقرير المالي الختامي لشركة: {self.company_name}")
+        print("="*50)
+        print(f"💰 إجمالي المدخلات (المبيعات): {total_revenue} دج")
+        print(f"💸 إجمالي المخرجات (التكاليف والمصاريف): {total_outputs} دج")
+        print(f"   ↳ منها تكلفة سلعة: {total_product_cost} دج")
+        print(f"   ↳ ومنها مصاريف عامة: {total_general_expenses} دج")
+        print("-" * 50)
+        
+        if net_profit > 0:
+            print(f"📈 الفائدة الصافية (الربح): +{net_profit} دج 🎉")
+        elif net_profit < 0:
+            print(f"📉 النتيجة المالية (خسارة): {net_profit} دج ⚠️")
+        else:
+            print("⚖️ النتيجة المالية: تعادل (لا ربح ولا خسارة).")
+        print("="*50 + "\n")
+
+
+# --- تجربة النظام وتغذية البيانات آلياً عند التشغيل ---
+if __name__ == "__main__":
+    # 1. إنشاء شركة جديدة (مثلاً شركة ريزين أو صالون)
+    my_business = CompanyAccounting("Ikoo Résine & Co")
+    
+    # 2. تغذية النظام بالمنتجات (الاسم، سعر البيع، تكلفة الصنع)
+    my_business.add_product("طقم مكتب ملكي", 3500, 1900)
+    my_business.add_product("صينية تقديم زجاجية", 4500, 2500)
+    my_business.add_product("حامل مصاحف ريزين", 2800, 1400)
+    print("-" * 40)
+
+    # 3. محاكاة عمليات بيع (المدخلات)
+    my_business.log_sale("طقم مكتب ملكي", quantity=2)
+    my_business.log_sale("حامل مصاحف ريزين", quantity=5)
+    my_business.log_sale("صينية تقديم زجاجية", quantity=1)
+    print("-" * 40)
+
+    # 4. محاكاة مصاريف عامة (المخرجات الخارجية)
+    my_business.log_general_expense("توصيل ياليدين (Yalidine Express)", 600)
+    my_business.log_general_expense("شراء قوالب سليكون جديدة", 1500)
+
+    # 5. طباعة الحسابات النهائية بضغطة زر
+    my_business.generate_financial_report()
